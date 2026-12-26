@@ -33,7 +33,9 @@ function render(path,title,desc,body,crumbs=[]){
 const focused=path==='/get-help'
 const readingSteps=offline&&path===helpPath
 const verify=process.env.GOOGLE_SITE_VERIFICATION
-const header=readingSteps?navigation.replace(cta,'<a class="btn" href="/guides">All guides '+arrow+'</a>'):navigation
+const guidesButton='<a class="btn" href="/guides">All guides '+arrow+'</a>'
+const header=readingSteps?navigation.replace(cta,guidesButton):navigation
+if(readingSteps)body=body.replace(cta,guidesButton)
 const schema={'@context':'https://schema.org','@type':'WebPage',url:domain+path,name:title,description:desc,isPartOf:{'@type':'WebSite',name:'Dog Bite Pros',url:domain}}
 if(crumbs.length)schema.breadcrumb={'@type':'BreadcrumbList',itemListElement:[...crumbs,[title,path]].map(([name,link],i)=>({'@type':'ListItem',position:i+1,name,item:domain+link}))}
 pages[path]=`<!doctype html><html lang="en"><head>
@@ -75,6 +77,7 @@ const faq=[
 ['Can I make a claim if the dog has never bitten before?','Possibly. Some states allow claims without a prior bite. Others look at warning signs, handling or whether a local leash rule applied.','first-bite'],
 ['How much is my dog bite claim worth?','There’s no reliable flat amount. Medical costs, missed work, scarring, future care and the evidence of responsibility can all matter.','compensation'],
 ['Is Dog Bite Pros a law firm?','No. We provide information and help people request contact from independent attorneys. There is no charge to request a review. Ask the attorney about fees before agreeing to representation.',null]]
+const statePicker=(anchor='')=>`<label class="state-select">${icon('map-pin')}<select aria-label="Find your state"><option value="">Select a state</option>${Object.keys(states).map(s=>`<option value="${statepath(s)}${anchor}">${s}</option>`).join('')}</select></label>`
 const home=`<template id="focus-template">${shell}</template><section class="hero"><div class="scene"><img src="/assets/buddy.webp" alt="" width="2172" height="724" fetchpriority="high"></div><div class="wrap hero-inner">
 <div class="intro"><h1>Bitten by a dog?<br><span>We can <em>help.<svg viewBox="0 0 175 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13Q67 -5 171 10Q176 11 171 14Q80 7 6 17Q0 17 3 13" fill="#ff514a"/></svg></em></span></h1>
 <p>${offline?'Learn how to care for a bite, report it and understand your rights.':'Understand your rights and get a free review from a local attorney.'}</p></div>
@@ -83,7 +86,7 @@ ${form}</div></section>
 <div class="steps">${steps.map(([name,copy,id],i)=>`<a href="${resource(id)}"><img alt="" loading="lazy" width="126" height="114" src="/assets/step${i}.webp"><div><h3>${name} ${arrow}</h3><p>${copy}</p></div></a>`).join('')}</div>
 <p class="urgent">For severe bleeding or immediate danger, call <a href="tel:911">911</a>.</p>
 <a class="inline" href="/guides/what-to-do">See the full do’s and don’ts ${arrow}</a><div class="call">${cta}</div></section>
-<section class="state-band"><div class="wrap"><div><h2>Dog bite laws by state</h2><p>Choose the state where the bite happened.</p></div><div><label class="state-select">${icon('map-pin')}<select aria-label="Find your state"><option value="">Select a state</option>${Object.keys(states).map(s=>`<option value="${statepath(s)}">${s}</option>`).join('')}</select></label><a href="/dog-bite-laws">Browse all state guides ${arrow}</a></div></div></section>
+<section class="state-band"><div class="wrap"><div><h2>Dog bite laws by state</h2><p>Choose the state where the bite happened.</p></div><div>${statePicker()}<a href="/dog-bite-laws">Browse all state guides ${arrow}</a></div></div></section>
 ${statistics.summary(arrow)}
 <section class="wrap section questions" id="faq"><h2>Common dog bite questions</h2>${faq.map(([q,a,g])=>`<details><summary>${q}${icon('plus')}</summary><p>${a}</p><a href="${g?resource(g):'/about'}">Read more ${arrow}</a></details>`).join('')}<a class="inline" href="/guides">Explore all guides ${arrow}</a><div class="call">${cta}</div></section>`
 render('/',offline?'Dog Bite Help & State Laws':'Dog Bite Help & Free Case Review',offline?'Find medical and reporting steps, state laws and insurance guidance after a dog bite.':'Learn what to do after a dog bite, explore the law in your state and request a free review from a local attorney.',home)
@@ -95,12 +98,15 @@ ${links?`<div class="sources"><h3>Sources and further reading</h3>${links.map(([
 ${banner}${related?`<h2>Related guides</h2><div class="list">${related.map(glink).join('')}<a href="/dog-bite-laws">Find the law in your state ${arrow}</a></div>`:''}</article>`
 render('/guides','Dog bite resources','Answers to questions about dog bite first aid, reporting, insurance, evidence and legal options.',
 `<section class="wrap directory"><h1>Dog bite resources</h1>${[...new Set(Object.values(guides).map(g=>g.group))].map(group=>`<h2>${group}</h2><div class="list">${Object.keys(guides).filter(id=>guides[id].group===group).map(glink).join('')}</div>`).join('')}${banner}</section>`,root)
+const stateComparison=`<h2>How does my state compare?</h2>
+<p>Choose a state to see claim counts and average costs alongside the U.S. average for the same year. The 2019 data covers all 50 states and D.C. Newer reports list selected states.</p>
+${statePicker('#claims')}`
 for(const [key,g] of Object.entries(guides)){
-const text=g.sections.map(([q,a],index)=>`<h2>${q}</h2><p>${a}</p>${key==='dog-bite-statistics'&&index===0?statistics.chart:''}`).join('')
+const text=g.sections.map(([q,a],index)=>`<h2>${q}</h2><p>${a}</p>${key==='dog-bite-statistics'&&index===0?statistics.chart+stateComparison:''}`).join('')
 render(resource(key),g.title,g.answer,article(g.title,g.answer,text,g.sources,g.related),[...root,['Guides','/guides']])
 }
-render('/dog-bite-laws','Dog bite laws by state','Look up dog bite liability, exceptions and evidence to save in all 50 states and Washington, D.C.',
-`<section class="wrap directory"><h1>Dog bite laws by state</h1><p class="lede">Where did the bite happen? Find local liability rules, exceptions and what to document.</p><label class="search">${icon('search')}<input aria-label="Search by state or abbreviation" placeholder="Search by state or abbreviation" type="search"></label><div class="statelist list">${Object.entries(states).map(([state,[code]])=>`<a data-code="${code}" href="${statepath(state)}">${state} ${arrow}</a>`).join('')}</div><p hidden id="noresult">No matching states. Try the state name or two-letter abbreviation.</p>${banner}</section>`,root)
+render('/dog-bite-laws','Dog bite laws by state','Look up dog bite liability rules, claim counts and average costs in all 50 states and Washington, D.C.',
+`<section class="wrap directory"><h1>Dog bite laws by state</h1><p class="lede">Where did the bite happen? Find local rules, insurance claim statistics and what to document.</p><label class="search">${icon('search')}<input aria-label="Search by state or abbreviation" placeholder="Search by state or abbreviation" type="search"></label><div class="statelist list">${Object.entries(states).map(([state,[code]])=>`<a data-code="${code}" href="${statepath(state)}">${state} ${arrow}</a>`).join('')}</div><p hidden id="noresult">No matching states. Try the state name or two-letter abbreviation.</p>${banner}</section>`,root)
 for(const [s,[code,title,rule,evidence,authority]] of Object.entries(states)){
 const sources=refs[s]||[[authority,'https://www.mwl-law.com/wp-content/uploads/2018/02/DOG-BITE-LAWS-CHART.pdf']]
 const text=`<h2>Who could be responsible?</h2><p>${rule}</p>${stateClaims(s,code)}<h2>What should I document?</h2><p>${evidence}</p>
