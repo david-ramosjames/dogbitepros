@@ -1,14 +1,13 @@
 const express=require('express'),multer=require('multer'),sharp=require('sharp'),zipcodes=require('zipcodes')
-const {pages,domain,notFound,production,offline}=require('./site')
+const {pages,domain,notFound,production,mode}=require('./site')
 const app=express()
 const endpoint=process.env.LEAD_WEBHOOK
 const indexed=production
-const listed=Object.keys(pages).filter(path=>!offline||path!=='/get-help')
-if(endpoint && (new URL(endpoint).protocol!=='https:' || !process.env.LEAD_TOKEN)) throw Error('Configure an HTTPS lead endpoint and LEAD_TOKEN together.')
+const listed=Object.keys(pages).filter(path=>mode!=='paused'||path!=='/get-help')
 app.disable('x-powered-by')
 app.use((req,res,next)=>{
   res.set({'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; frame-ancestors 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"})
-  if(!indexed || (offline&&req.path==='/get-help') || (process.env.VERCEL==='1' && req.hostname!=='dogbitepros.com'))res.set('X-Robots-Tag','noindex, nofollow')
+  if(!indexed || (mode==='paused'&&req.path==='/get-help') || (process.env.VERCEL==='1' && req.hostname!=='dogbitepros.com'))res.set('X-Robots-Tag','noindex, nofollow')
   next()
 })
 app.use('/assets',express.static(__dirname+'/public/assets',{maxAge:'1h'}))
@@ -32,7 +31,7 @@ function verify(ref,receipt){
 const okRef=ref=>typeof ref==='string'&&/^[0-9a-f]{8}-([a-f0-9]{4}-){3}[0-9a-f]{12}$/.test(ref)
 app.use('/api',(req,res,next)=>{
  res.set('Cache-Control','no-store')
- if(!endpoint||req.method!=='POST'||req.headers['x-requested-with']!=='DogBitePros'||req.get('sec-fetch-site')==='cross-site')return res.sendStatus(403)
+ if(mode!=='live'||req.method!=='POST'||req.headers['x-requested-with']!=='DogBitePros'||req.get('sec-fetch-site')==='cross-site')return res.sendStatus(403)
  const n=attempts.get(req.ip)||0
  if(n>=30)return res.sendStatus(429)
  attempts.set(req.ip,n+1)
@@ -42,12 +41,13 @@ async function forward(payload){
  const result=await fetch(endpoint,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json','Authorization':'Bearer '+process.env.LEAD_TOKEN,'Idempotency-Key':payload.ref+'-'+payload.event},signal:AbortSignal.timeout(15000),body:JSON.stringify({...payload,received:new Date().toISOString()})})
  if(!result.ok)throw Error()
 }
-app.post('/api/reviews',multer({limits:{fields:7,fieldSize:512}}).none(),async(req,res)=>{
- const {phone,zip,victim,when,consent,email='',ref}=req.body||{}
+app.post('/api/reviews',multer({limits:{fields:8,fieldSize:512}}).none(),async(req,res)=>{
+ const {name,phone,zip,victim,when,consent,email='',ref}=req.body||{}
+ if(typeof name!=='string'||name.length>100||!/\p{L}/u.test(name)||/\p{Cc}/u.test(name))return res.sendStatus(400)
  const place=lookup(zip)
  if(!okRef(ref)||!place||typeof phone!=='string'||!/^([2-9]\d{2}){2}\d{4}$/.test(phone)||typeof email!=='string'||email.length>254||(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))||consent!=='yes'||!['self','other','none'].includes(victim)||!['today','week','month','half','year','older','unsure'].includes(when))return res.sendStatus(400)
  try{
-   await forward({event:'review',ref,phone,email,zip,city:place.city,state:place.state,when,victim,consent,consentVersion:'review-v1'})
+   await forward({event:'review',ref,name:name.trim(),phone,email,zip,city:place.city,state:place.state,when,victim,consent,consentVersion:'review-v1'})
    const exp=Date.now()+3600000
    res.status(201).json({token:exp+'.'+sign(ref,exp)})
  }catch{res.sendStatus(502)}
@@ -55,6 +55,7 @@ app.post('/api/reviews',multer({limits:{fields:7,fieldSize:512}}).none(),async(r
 app.post('/api/details',upload,async(req,res)=>{
  const {story='',ref,receipt}=req.body||{}
  if(!okRef(ref)||!verify(ref,receipt))return res.sendStatus(403)
+ if(req.files.reduce((size,file)=>size+file.size,0)>4000000)return res.sendStatus(413)
  if(typeof story!=='string'||story.length>2000||(!story.trim()&&!req.files?.length))return res.sendStatus(400)
  const photos=[]
  try{
