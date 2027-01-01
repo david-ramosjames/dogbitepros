@@ -90,10 +90,11 @@
         ad_personalization: 'denied',
         analytics_storage: 'denied',
       })
-      tag('js', new Date())
     }
+    // Set the page and consent defaults before the Google tag initializes.
+    // The container may otherwise send the original document URL autonomously.
     tag('consent', 'update', { analytics_storage: 'granted' })
-    tag('config', id, {
+    const config = {
       ...page(),
       page_referrer: referrer(),
       send_page_view: false,
@@ -102,7 +103,10 @@
       cookie_domain: 'none',
       cookie_flags: 'SameSite=Lax;Secure',
       cookie_expires: 60 * 60 * 24 * 90,
-    })
+    }
+    tag('set', config)
+    if (!loaded) tag('js', new Date())
+    tag('config', id, config)
     if (!loaded) {
       const tagScript = document.createElement('script')
       tagScript.async = true

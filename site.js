@@ -44,7 +44,7 @@ ${path==='/'&&production&&verify&&/^[a-zA-Z0-9_-]+$/.test(verify)?'<meta name="g
 <meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(desc)}"><meta property="og:image" content="${domain}/assets/buddy.webp"><meta property="og:url" content="${domain+path}"><meta property="og:type" content="website">
 <link rel="preload" href="/assets/dm.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=6"><script defer src="/assets/ui.js?v=6"></script>
-${analyticsEnabled && path !== '/404' ? `<script defer src="/assets/analytics.js?v=1" data-measurement="${measurementId}" data-origin="${domain}"></script>` : ''}
+${analyticsEnabled && path !== '/404' ? `<script defer src="/assets/analytics.js?v=2" data-measurement="${measurementId}" data-origin="${domain}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(schema)}</script></head>
 <body>${focused?body:`<a class="skip" href="#main">Skip to content</a>${navigation}<main id="main">
 ${crumbs.length?`<div class="wrap crumbs">${crumbs.map(([name,url])=>`<a href="${url}">${name}</a>`).join(icon('chevron-right'))}</div>`:''}

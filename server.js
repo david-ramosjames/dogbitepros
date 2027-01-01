@@ -6,7 +6,7 @@ const indexed=production
 const listed=Object.keys(pages).filter(path=>mode!=='paused'||path!=='/get-help')
 app.disable('x-powered-by')
 app.use((req,res,next)=>{
-  res.set({'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':"default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' blob: https://*.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-ancestors 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"})
+  res.set({'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':"default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' blob: https://*.google-analytics.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com; frame-ancestors 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"})
   if(!indexed || (mode==='paused'&&req.path==='/get-help') || (process.env.VERCEL==='1' && req.hostname!=='dogbitepros.com'))res.set('X-Robots-Tag','noindex, nofollow')
   next()
 })

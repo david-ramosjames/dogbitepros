@@ -67,6 +67,13 @@ async function main() {
     await p.click('#contact .submit')
     await p.waitForSelector('#extra')
     const result = await events()
+    const init = result.findIndex(a => a[0] === 'js')
+    const defaults = result.findIndex(a => a[0] === 'set')
+    assert.ok(defaults >= 0 && defaults < init, 'Set page defaults before loading Google')
+    assert.equal(result[defaults][1].send_page_view, false)
+    assert.equal(result[defaults][1].page_location, domain + '/')
+    assert.equal(result[defaults][1].page_referrer, '')
+    assert.equal(result[defaults][1].allow_google_signals, false)
     assert.deepEqual(
       result.filter((a) => a[0] === 'event').map((a) => a[1]),
       ['page_view', 'page_view', 'generate_lead'],
