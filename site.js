@@ -4,6 +4,8 @@ const icons=require('./icons.json')
 const states=require('./states'),guides=require('./guides'),refs=require('./references.json')
 const domain='https://dogbitepros.com',pages={}
 const production=process.env.PUBLIC_SITE==='true'||process.env.VERCEL_ENV==='production'
+const measurementId = process.env.GA_MEASUREMENT_ID ?? 'G-9MYF62X89T'
+const analyticsEnabled = production && /^G-[A-Z0-9]{6,15}$/.test(measurementId)
 const live=URL.parse(process.env.LEAD_WEBHOOK)?.protocol==='https:' && !!process.env.LEAD_TOKEN?.trim()
 const mode=live?'live':production?'paused':'preview'
 const icon=name=>icons[name]
@@ -41,12 +43,13 @@ ${path==='/'&&production&&verify&&/^[a-zA-Z0-9_-]+$/.test(verify)?'<meta name="g
 <link rel="canonical" href="${domain+path}"><link rel="icon" href="/assets/mark.svg">
 <meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(desc)}"><meta property="og:image" content="${domain}/assets/buddy.webp"><meta property="og:url" content="${domain+path}"><meta property="og:type" content="website">
 <link rel="preload" href="/assets/dm.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=5"><script defer src="/assets/ui.js?v=5"></script>
+<link rel="stylesheet" href="/assets/site.css?v=6"><script defer src="/assets/ui.js?v=6"></script>
+${analyticsEnabled && path !== '/404' ? `<script defer src="/assets/analytics.js?v=1" data-measurement="${measurementId}" data-origin="${domain}"></script>` : ''}
 <script type="application/ld+json">${JSON.stringify(schema)}</script></head>
 <body>${focused?body:`<a class="skip" href="#main">Skip to content</a>${navigation}<main id="main">
 ${crumbs.length?`<div class="wrap crumbs">${crumbs.map(([name,url])=>`<a href="${url}">${name}</a>`).join(icon('chevron-right'))}</div>`:''}
 ${body}</main><a class="btn floating" href="/get-help"><span>Free case review</span> ${arrow}</a>
-<footer><div class="wrap"><div class="footrow">${logo}<a href="/guides">Guides</a><a href="/dog-bite-laws">State laws</a><a href="/about">About us</a><a href="/privacy">Privacy</a></div>
+<footer><div class="wrap"><div class="footrow">${logo}<a href="/guides">Guides</a><a href="/dog-bite-laws">State laws</a><a href="/about">About us</a><a href="/privacy">Privacy</a><button type="button" hidden data-analytics-settings>Analytics choices</button></div>
 <p>Dog Bite Pros is a lead generation service, not a law firm. We offer general information and connections to independent attorneys. Using this site does not create an attorney-client relationship. For legal or medical advice, consult a qualified professional.</p>
 <small>© 2026 Dog Bite Pros${live||production?'':' · Preview mode'}</small></div></footer>`}</body></html>`
 }
@@ -111,7 +114,10 @@ render(statepath(s),s+' dog bite laws',title,article(s+' dog bite laws',title,te
 }
 render('/about','About Dog Bite Pros','How Dog Bite Pros helps people understand their options after a dog bite.',article('About Dog Bite Pros','We help people across the U.S. find information and request a free dog bite case review.',`<h2>How it works</h2><p>Dog Bite Pros is a lead generation service. When requests are open, we use the ZIP code where the bite happened to look for a participating attorney. With your permission, we share your name, contact information and incident details with one independent attorney. Availability varies by area. A match and a particular outcome are never guaranteed.</p>
 <h2>What does it cost?</h2><p>There is no charge to request a review. If you decide to hire an attorney, discuss fees and expenses directly with them before signing.</p><h2>What are the limits?</h2><p>We are not a law firm or a medical provider. Our guides are general education. A submission does not create an attorney-client relationship, file a report or preserve a legal deadline.</p>`,null,null),root)
-render('/privacy','Privacy policy','How Dog Bite Pros handles information in the review form.',article('Privacy policy',privacy,`<h2>What the site processes</h2><p>Our host processes network requests, including your IP address. We use no advertising cookies or analytics trackers on these pages.</p>
+render('/privacy','Privacy policy','How Dog Bite Pros handles information in the review form.',article('Privacy policy',privacy,`<h2>What the site processes</h2><p>Our host processes network requests, including your IP address. We use no advertising cookies.</p>
+<h2>Optional Google Analytics</h2><p>If you choose Allow, Google Analytics uses cookies to count visits to sections of this site and completed review requests. Google receives a browser identifier, device and network information, a general page category and, for some visits, the referring search engine or social network. We do not include names, contact details, ZIP codes, incident descriptions, photos or other form answers in analytics events. We disable Google advertising features.</p>
+<p>Declining has no effect on the form or guides. We store your choice in this browser and honor Global Privacy Control. Change your choice below to stop future measurement and clear this site’s analytics cookies. <a href="https://policies.google.com/technologies/partner-sites">How Google uses data</a></p>
+<button type="button" hidden data-analytics-settings>Analytics choices</button>
 <h2>Contact details and photos</h2><p>Use your own contact information. Avoid sending identification documents, intimate photos or other people’s personal details. Submissions are not protected by attorney-client privilege.</p>`,null,null),root)
 render('/404','Page not found','The requested page could not be found.',article('Page not found','Try the home page or browse the dog bite guides.','<a href="/guides">All resources</a>'),root)
 const notFound=pages['/404']

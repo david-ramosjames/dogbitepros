@@ -114,6 +114,7 @@ if(card){
       const res=await fetch('/api/reviews',{method:'POST',headers:{'X-Requested-With':'DogBitePros'},body:data})
       if(res.status!==201)throw Error()
       receipt=await res.json()
+      window.dispatchEvent(new Event('review-delivered'))
     }
     incident.reset();contact.reset()
     show(extra)
@@ -187,6 +188,7 @@ if(card){
         document.title=previousTitle
         updateHelp()
       }
+      window.dispatchEvent(new Event('review-navigation'))
     }
     openReview=()=>{
       if(location.pathname==='/get-help')return

@@ -440,3 +440,35 @@ dialog button{width:100%}
   #contact .fields{gap:10px}
   .focus-shell{padding-block:15px;gap:14px}
 }
+/* Optional analytics. Keep controls in the page flow, clear of the review form. */
+.analytics-choice {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:10px 24px;
+  padding:11px 5%;
+  background:#0b2044;
+  color:#fff;
+  font-size:15px;
+  line-height:1.4;
+}
+.analytics-choice a { color:inherit; text-decoration:underline; white-space:nowrap }
+.analytics-choice div { display:flex; gap:10px }
+.analytics-choice button {
+  padding:8px 18px;
+  font-weight:700;
+  font-size:14px;
+  color:#fff;
+  border:1px solid #c9e2ff;
+  border-radius:8px;
+  min-width:96px;
+}
+.analytics-choice button:hover,.analytics-choice button:focus-visible { color:var(--ink); background:white }
+[data-analytics-settings] { font-size:inherit; font-weight:inherit; color:var(--blue); text-decoration:underline }
+dialog [data-analytics-settings] { display:block; margin:12px 0 }
+@media(max-width:740px){
+  .analytics-choice {font-size:14px; text-align:center}
+  .analytics-choice button {min-height:40px}
+}
+@media print { .analytics-choice,[data-analytics-settings] {display:none!important} }

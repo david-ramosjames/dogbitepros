@@ -14,7 +14,7 @@ ${paused?'<div class="availability"><strong>Requests are paused.</strong> You ca
 <label><span class="long">ZIP code where it happened</span><span class="short">Incident ZIP</span><span class="input">${icon('map-pin')}<input name="zip" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="ZIP code" required></span></label>
 </div>
 <button class="btn submit" type="submit">Continue ${arrow}</button>
-<p class="privacy">${icon('lock-keyhole')} ${paused?'Nothing is saved or sent':'Shared only with your permission'}</p>
+<p class="privacy">${icon('lock-keyhole')} ${paused?'No form details are sent':'Shared only with your permission'}</p>
 </form>
 <form id="contact" ${submitTo('reviews')} hidden>
 <button type="button" class="back">${icon('arrow-left')} Edit incident details</button>
@@ -37,6 +37,7 @@ ${paused?'':`<form id="extra" ${submitTo('details')} hidden>
 <div hidden class="done">${icon('circle-check')}<h2>${live?'Thank you':'Test finished'}</h2><p>${live?'Keep your phone nearby for a call about your request.':'No details or photos were sent and no one will call.'}</p><button type="button">${live?'Start a new request':'Try again'}</button></div>`}
 <dialog aria-labelledby="priv-title"><h2 id="priv-title">Privacy policy</h2>
 <p>${privacy}</p>
-<p>The host processes network requests, including your IP address. This form uses no advertising cookies or analytics trackers. Leave out identification documents, intimate photos and other people’s personal details. Submissions are not protected by attorney-client privilege.</p>
+<p>The host processes network requests, including your IP address. If you allow Google Analytics cookies, we count visits and successful requests without including your form answers. Leave out identification documents, intimate photos and other people’s personal details. Submissions are not protected by attorney-client privilege.</p>
+<button type="button" hidden data-analytics-settings>Analytics choices</button>
 <button type="button" class="btn privacy-close">Back to my request</button></dialog>
 <div id="err" role="alert"></div><noscript>Please enable JavaScript to use this form.</noscript></div>`}

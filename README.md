@@ -38,3 +38,11 @@ The endpoint receives JSON with an Idempotency-Key header made from the request 
 - claims.json stores state insurance claim counts and average costs by reporting year. state-claims.js stores national benchmarks, comparison logic and source URLs. The [2019 Triple-I map](https://public.tableau.com/views/DogBitesByState/Dashboard1) covers every state and D.C. Later reports, including the [2025 summary](https://www.iii.org/article/spotlight-on-dog-bite-liability), break out selected states. Missing counts are null. Claims include other dog-related injuries.
 
 Before opening intake, review consent, privacy, medical and legal content and confirm the hosting provider's upload limits. Vercel Functions limit request bodies to 4.5 MB including multipart overhead.
+
+## Optional Google Analytics
+
+Production uses a dedicated GA4 web stream. Set `GA_MEASUREMENT_ID` to override the public measurement ID or to `off` to disable the integration. Leave all enhanced measurement features off in the Google Analytics web stream. In particular, automatic history, form interaction and site search events would bypass the intended event selection. Do not enable advertising features or user-provided data collection.
+
+The tag only loads after opt-in on the production origin. Global Privacy Control blocks collection. Visitors can change their choice in the footer or privacy policy. Page views use broad sections and approved referrer domains. The site only sends `generate_lead` after a confirmed live intake, never for a preview, a click, a failed request or a follow-up attachment. The event contains no request identifier or form data.
+
+Run `node analytics.test.js` with `CHROMIUM_PATH` set to a Chromium executable. The test intercepts Google requests locally and uses synthetic details.
